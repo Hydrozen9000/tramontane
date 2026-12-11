@@ -1,6 +1,6 @@
 # Tramontane
 
-Cadran hybride pour montre Amazfit Balance 2 (Zepp OS), pensé pour les kitesurfeurs et windsurfeurs de Méditerranée : vent en nœuds avec sa direction, pression atmosphérique réelle mesurée au poignet, boussole, et les infos du quotidien.
+Cadran hybride pour montre Amazfit Balance 2 (Zepp OS), compatible avec les montres Amazfit rondes 480 × 480 dotées d'un baromètre, pensé pour les kitesurfeurs et windsurfeurs de Méditerranée : vent en nœuds avec sa direction, pression atmosphérique réelle mesurée au poignet, boussole, et les infos du quotidien.
 
 ![Aperçu du cadran](docs/apercu.png)
 
@@ -12,6 +12,7 @@ Cadran hybride pour montre Amazfit Balance 2 (Zepp OS), pensé pour les kitesurf
 - Pression atmosphérique en hPa, ramenée au niveau de la mer, avec une flèche de tendance
 - Vent en nœuds et direction (flèche vers où souffle le vent, secteur d'origine N, NE, E, SE, S, SO, O, NO)
 - Boussole à 9 h : un appui ouvre l'appli Boussole de la montre
+- Raccourcis : un appui sur la météo ou le vent ouvre les prévisions météo, sur le cœur la fréquence cardiaque, sur la batterie l'état de la batterie, sur les pas l'activité du jour
 - En bas : pouls, batterie, pas
 - Écran toujours allumé sobre, en gris sur fond noir, pour la batterie
 

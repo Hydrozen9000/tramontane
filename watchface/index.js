@@ -148,6 +148,18 @@ WatchFace({
       show_level: N,
     });
 
+    // Raccourcis vers les applis de la montre (widget officiel IMG_CLICK)
+    // météo et vent -> Météo (prévisions) ; cœur -> Fréquence cardiaque ; batterie ; pas -> Activité
+    const raccourcis = [
+      [76, 100, 100, 84, hmUI.data_type.WEATHER_CURRENT],
+      [304, 100, 100, 84, hmUI.data_type.WEATHER_CURRENT],
+      [105, 348, 80, 80, hmUI.data_type.HEART],
+      [198, 348, 80, 80, hmUI.data_type.BATTERY],
+      [295, 348, 80, 80, hmUI.data_type.STEP],
+    ].map(([x, y, w, h, type]) => hmUI.createWidget(hmUI.widget.IMG_CLICK, {
+      x, y, w, h, src: 'empty.png', type, show_level: N,
+    }));
+
     const meteo = hmSensor.createSensor(hmSensor.id.WEATHER);
 
     // Aiguilles (créées en dernier pour passer au-dessus de tout)
@@ -213,6 +225,7 @@ WatchFace({
       click_func: () => {
         afficherAlt();
         boutonBoussole.setProperty(hmUI.prop.VISIBLE, false);
+        raccourcis.forEach((w) => w.setProperty(hmUI.prop.VISIBLE, false));
         panneau.forEach((w) => w.setProperty(hmUI.prop.VISIBLE, true));
       },
       show_level: N,
@@ -232,6 +245,7 @@ WatchFace({
     const fermer = () => {
       panneau.forEach((w) => w.setProperty(hmUI.prop.VISIBLE, false));
       boutonBoussole.setProperty(hmUI.prop.VISIBLE, true);
+      raccourcis.forEach((w) => w.setProperty(hmUI.prop.VISIBLE, true));
       majPression();
     };
     ajout(hmUI.createWidget(hmUI.widget.BUTTON, {
