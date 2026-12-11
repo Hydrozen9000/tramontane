@@ -1,7 +1,7 @@
 import cairocffi as cairo, math, os, sys
 from PIL import Image, ImageDraw, ImageFont
 OUT = sys.argv[1]
-A = os.path.join(OUT, 'assets/common.r'); os.makedirs(A, exist_ok=True)
+A = os.path.join(OUT, 'assets/common'); os.makedirs(A, exist_ok=True)
 for d in ['time','time_aod','data','icons','hands']: os.makedirs(f'{A}/{d}', exist_ok=True)
 import shutil; shutil.rmtree(f'{A}/time_m', ignore_errors=True)
 ROBOTO='/usr/share/fonts/truetype/google-fonts/ofl/roboto/Roboto[wdth,wght].ttf'

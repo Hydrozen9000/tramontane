@@ -1,6 +1,6 @@
 import cairocffi as cairo, math, sys
 from PIL import Image, ImageDraw, ImageFont
-A='assets/common.r'; aod = len(sys.argv)>1 and sys.argv[1]=='aod'
+A='assets/common'; aod = len(sys.argv)>1 and sys.argv[1]=='aod'
 im=Image.open(f'{A}/bg_aod.png' if aod else f'{A}/bg.png').convert('RGBA')
 def paste(p,x,y): t=Image.open(p).convert('RGBA'); im.alpha_composite(t,(int(x),int(y)))
 d='time_aod' if aod else 'time'; x=152 if aod else 129

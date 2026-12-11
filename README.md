@@ -54,7 +54,7 @@ zeus preview -t "Amazfit Balance 2" --js2bin false
 ## Structure
 
 - `watchface/index.js` : le code du cadran (API Zepp OS 1.0)
-- `assets/common.r/` : images (chiffres, aiguilles, icônes, fonds)
+- `assets/common/` : images (chiffres, aiguilles, icônes, fonds)
 - `tools/gen.py` et `tools/styles.py` : génèrent toutes les images (Python, Pillow, cairocffi)
 - `tools/preview.py` : génère les aperçus
 

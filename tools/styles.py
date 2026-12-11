@@ -1,5 +1,5 @@
 import cairocffi as cairo, math, os, sys
-A='assets/common.r/hands'
+A='assets/common/hands'
 W=(236,239,246); LUME=(250,250,245); EDGE=(150,160,185); NAVY=(25,45,90); SHADE=(150,160,180)
 def rgb(c): return tuple(v/255 for v in c)
 def surf(w,H): s=cairo.ImageSurface(cairo.FORMAT_ARGB32,w,H); return s,cairo.Context(s)
