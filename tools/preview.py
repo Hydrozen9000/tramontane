@@ -25,6 +25,7 @@ if not aod:
     for ch in '1018': paste(f'{A}/data/{ch}.png',x,146); x+=20
     paste(f'{A}/data/hpa.png',261,146); paste(f'{A}/icons/compass.png',48,198)
     paste(f'{A}/weather/partly.png',110,107)
+    paste(f'{A}/icons/sunset.png',328,266); dr.text((352,277),'17:22',font=ImageFont.truetype('/usr/share/fonts/truetype/google-fonts/ofl/roboto/Roboto[wdth,wght].ttf',22),anchor='lm',fill=(150,150,150))
     imgs=[f'{A}/data/1.png',f'{A}/data/2.png',f'{A}/data/degree.png']; w=sum(Image.open(p).width for p in imgs); x=130-w/2
     for p in imgs: paste(p,x,146); x+=Image.open(p).width
 def hand(path,px,py,ang):

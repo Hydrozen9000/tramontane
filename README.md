@@ -9,8 +9,10 @@ Cadran hybride pour montre Amazfit Balance 2 (Zepp OS), compatible avec les mont
 - Aiguilles Dauphine, trotteuse dorée, et heure numérique avec les secondes
 - Fond bleu nuit soleillé, date dans un guichet à 3 h
 - Météo du moment : icône et température
-- Pression atmosphérique en hPa, ramenée au niveau de la mer, avec une flèche de tendance
+- Pression atmosphérique en hPa, ramenée au niveau de la mer, avec la tendance sur 3 heures : flèche dorée (hausse ou baisse d'au moins 1 hPa), orange (baisse de 3 hPa ou plus), rouge (baisse de 6 hPa ou plus, coup de vent probable)
 - Vent en nœuds et direction (flèche vers où souffle le vent, secteur d'origine N, NE, E, SE, S, SO, O, NO)
+- Heure du coucher du soleil, sous la date
+- En français si la montre est en français, en anglais sinon (jours, « kn », « W »)
 - Boussole à 9 h : un appui ouvre l'appli Boussole de la montre
 - Raccourcis : un appui sur la météo ou le vent ouvre les prévisions météo, sur le cœur la fréquence cardiaque, sur la batterie l'état de la batterie, sur les pas l'activité du jour
 - En bas : pouls, batterie, pas
@@ -26,7 +28,9 @@ La montre mesure la pression là où elle se trouve. Pour la comparer aux cartes
 2. Réglez l'altitude au mètre près avec les boutons −100, −10, −1, +1, +10, +100.
 3. Appuyez sur OK.
 
-L'altitude est mémorisée dans la montre. Vous la trouverez sur Géoportail (clic droit sur votre domicile, « Adresse / coordonnées du lieu »). Par défaut elle vaut 0 m : la pression affichée est alors la pression mesurée, sans correction. Une réinstallation du cadran remet l'altitude à 0 : pensez à la régler de nouveau.
+Deux altitudes sont mémorisées : MAISON et MER. Le bouton doré indique celle qui est utilisée. Avant une session en bord de mer, choisissez MER (0 m par défaut), puis revenez à MAISON en rentrant.
+
+Les altitudes sont enregistrées dans un fichier de la montre et restent après un redémarrage. Vous la trouverez sur Géoportail (clic droit sur votre domicile, « Adresse / coordonnées du lieu »). Par défaut elle vaut 0 m : la pression affichée est alors la pression mesurée, sans correction.
 
 ![Réglage de l'altitude](docs/reglage-altitude.png)
 
@@ -36,6 +40,7 @@ L'altitude est mémorisée dans la montre. Vous la trouverez sur Géoportail (cl
 - **Direction du vent** : 8 secteurs de 45°.
 - **Pression** : lue dans le fichier du baromètre de la montre. Cette méthode n'est pas officielle chez Zepp. Si elle ne fonctionne pas sur votre montre, un tiret s'affiche.
 - **Boussole** : le raccourci vers l'appli Boussole n'est pas officiel non plus. S'il ne répond pas, le reste du cadran fonctionne normalement.
+- **Tendance sur 3 heures** : le cadran note la pression toutes les demi-heures quand il est affiché. Juste après l'installation, la flèche n'apparaît qu'au bout de 3 heures. Une montée en altitude fait aussi baisser la pression et peut déclencher l'alerte : elle n'est fiable que si vous restez au même endroit.
 - Une montée en altitude fait baisser la pression affichée sans que la météo change : la valeur n'est juste qu'à l'altitude réglée.
 
 ## Installation (mode développeur)

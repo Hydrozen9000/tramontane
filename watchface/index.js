@@ -3,7 +3,12 @@
 
 const CLAIR = 0xcfcfcf;
 const GRIS = 0x969696;
-const JOURS = ['LUN.', 'MAR.', 'MER.', 'JEU.', 'VEN.', 'SAM.', 'DIM.'];
+// Langue de la montre : français si la montre est en français (code 6), anglais sinon
+let FR = true;
+try { FR = hmSetting.getLanguage() === 6; } catch (e) {}
+const JOURS = FR ? ['LUN.', 'MAR.', 'MER.', 'JEU.', 'VEN.', 'SAM.', 'DIM.']
+  : ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'];
+const TXT = FR ? { maison: 'MAISON', mer: 'MER' } : { maison: 'HOME', mer: 'SEA' };
 // Index météo Zepp OS (0 à 28) -> icône
 const METEO = ['partly', 'rain', 'snow', 'sunny', 'overcast', 'rain', 'snow', 'rain', 'snow',
   'snow', 'rain', 'fog', 'snow', 'fog', 'fog', 'storm', 'snow', 'fog', 'rain', 'storm',
@@ -22,22 +27,71 @@ const DW = 40, CW = 16, X0 = 129, Y0 = 290;
 // Méthode non officielle : si le fichier est absent ou illisible, on affiche un tiret.
 const FICHIER_BARO = '../../../../baro_altim/pressure.dat';
 
-// Altitude du lieu, réglable sur la montre (appui sur la pression), mémorisée dans la montre
-const CLE_ALT = 'tramontane_altitude_m';
-function lireAltitude() {
-  try { const v = hmFS.SysProGetInt(CLE_ALT); return typeof v === 'number' ? v : 0; } catch (e) { return 0; }
+// Réglages mémorisés dans un fichier de la montre (survivent au redémarrage) :
+// alt = [altitude maison, altitude mer] en mètres, lieu = 0 (maison) ou 1 (mer),
+// ph = historique de pression brute [[tranche de 30 min, pascals], ...] sur 4 heures
+const FICHIER_REGLAGES = 'tramontane.json';
+let reglages = { alt: [0, 0], lieu: 0, ph: [] };
+function chargerReglages() {
+  try {
+    const [st, err] = hmFS.stat(FICHIER_REGLAGES);
+    if (err === 0 && st.size > 0) {
+      const buf = new Uint8Array(st.size);
+      const fd = hmFS.open(FICHIER_REGLAGES, hmFS.O_RDONLY);
+      hmFS.read(fd, buf.buffer, 0, st.size);
+      hmFS.close(fd);
+      let txt = '';
+      for (let i = 0; i < buf.length; i++) txt += String.fromCharCode(buf[i]);
+      const r = JSON.parse(txt);
+      if (r && Array.isArray(r.alt)) reglages = { alt: r.alt, lieu: r.lieu ? 1 : 0, ph: Array.isArray(r.ph) ? r.ph : [] };
+      return;
+    }
+  } catch (e) {}
+  // première utilisation : reprise de l'altitude des versions précédentes s'il y en a une
+  try { const v = hmFS.SysProGetInt('tramontane_altitude_m'); if (typeof v === 'number') reglages.alt[0] = v; } catch (e) {}
 }
-function ecrireAltitude(m) {
-  try { hmFS.SysProSetInt(CLE_ALT, m); } catch (e) {}
+function sauverReglages() {
+  try {
+    const txt = JSON.stringify(reglages);
+    const buf = new Uint8Array(txt.length);
+    for (let i = 0; i < txt.length; i++) buf[i] = txt.charCodeAt(i);
+    const fd = hmFS.open(FICHIER_REGLAGES, hmFS.O_WRONLY | hmFS.O_CREAT | hmFS.O_TRUNC);
+    hmFS.write(fd, buf.buffer, 0, buf.length);
+    hmFS.close(fd);
+  } catch (e) {}
 }
+const lireAltitude = () => reglages.alt[reglages.lieu] || 0;
+function ecrireAltitude(m) { reglages.alt[reglages.lieu] = m; sauverReglages(); }
 // formule du nivellement barométrique (atmosphère standard)
 const kMer = (alt) => Math.pow(1 - 0.0065 * alt / 288.15, -5.255);
 
+// Tendance sur 3 heures (convention météo marine) : baisse de 3 hPa ou plus = alerte (flèche orange),
+// 6 hPa ou plus = coup de vent probable (flèche rouge). L'écart est calculé sur la pression brute,
+// il ne dépend donc pas de l'altitude réglée.
+function noterPression(pa, utc) {
+  const tranche = Math.floor(utc / 1800000);
+  if (reglages.ph.some(([k]) => k === tranche)) return; // une mesure par demi-heure suffit
+  const ph = reglages.ph.filter(([k]) => k > tranche - 9);
+  ph.push([tranche, Math.round(pa)]);
+  reglages.ph = ph;
+  sauverReglages();
+}
+function ecart3h(pa, utc) {
+  const tranche = Math.floor(utc / 1800000);
+  // mesure la plus proche de 3 h plus tôt (entre 2 h 30 et 3 h 30)
+  let ref = null;
+  reglages.ph.forEach(([k, v]) => {
+    const d = tranche - k;
+    if (d >= 5 && d <= 7 && (ref === null || Math.abs(d - 6) < Math.abs(ref[0] - 6))) ref = [d, v];
+  });
+  return ref ? (pa - ref[1]) / 100 : null;
+}
+
 function lirePression() {
-  // renvoie { hpa, tendance } ; tendance : 1 hausse, -1 baisse, 0 stable/inconnue
+  // renvoie { hpa, brut } ; brut en pascals (0 si indisponible)
   try {
     const [st, err] = hmFS.stat(FICHIER_BARO);
-    if (err !== 0 || !st.size) return { hpa: 0, tendance: 0 };
+    if (err !== 0 || !st.size) return { hpa: 0, brut: 0 };
     const n = Math.floor(st.size / 4);
     const buf = new Float32Array(n);
     const fd = hmFS.open(FICHIER_BARO, hmFS.O_RDONLY);
@@ -46,20 +100,15 @@ function lirePression() {
     const valide = (pa) => pa > 30000 && pa < 120000;
     let i = n - 1;
     while (i >= 0 && !valide(buf[i])) i--;
-    if (i < 0) return { hpa: 0, tendance: 0 };
-    const actuel = buf[i];
-    // tendance : sens du dernier écart d'au moins 1 hPa dans l'historique
-    let tendance = 0;
-    for (let j = i - 1; j >= 0; j--) {
-      if (valide(buf[j]) && Math.abs(actuel - buf[j]) >= 100) { tendance = actuel > buf[j] ? 1 : -1; break; }
-    }
-    return { hpa: Math.round(actuel * kMer(lireAltitude()) / 100), tendance };
+    if (i < 0) return { hpa: 0, brut: 0 };
+    return { hpa: Math.round(buf[i] * kMer(lireAltitude()) / 100), brut: buf[i] };
   } catch (e) {}
-  return { hpa: 0, tendance: 0 };
+  return { hpa: 0, brut: 0 };
 }
 
 WatchFace({
   build() {
+    chargerReglages();
     // Fonds
     hmUI.createWidget(hmUI.widget.IMG, { x: 0, y: 0, src: 'bg.png', show_level: N });
     hmUI.createWidget(hmUI.widget.IMG, { x: 0, y: 0, src: 'bg_aod.png', show_level: AOD });
@@ -91,6 +140,12 @@ WatchFace({
     });
     const dateN = date(0xf0f2f7, N);
     const dateA = date(0x6e6e6e, AOD);
+    // Coucher du soleil, sous la date
+    hmUI.createWidget(hmUI.widget.IMG, { x: 328, y: 266, src: 'icons/sunset.png', show_level: N });
+    const coucher = hmUI.createWidget(hmUI.widget.TEXT, {
+      x: 352, y: 262, w: 70, h: 30, text_size: 22, color: GRIS,
+      align_h: hmUI.align.LEFT, align_v: hmUI.align.CENTER_V, text: '', show_level: N,
+    });
 
     // En bas : cœur | batterie | pas (icône au-dessus, valeur en dessous)
     const bloc = (cx, icone, type, extra) => {
@@ -112,12 +167,12 @@ WatchFace({
     // Direction du vent : flèche vers où souffle le vent + secteur d'origine (N, NE, E, SE, S, SO, O, NO)
     hmUI.createWidget(hmUI.widget.IMG_LEVEL, {
       x: 314, y: 110, w: 72, h: 34,
-      image_array: [0, 1, 2, 3, 4, 5, 6, 7].map((i) => `wind_dir/${i}.png`),
+      image_array: [0, 1, 2, 3, 4, 5, 6, 7].map((i) => `${FR ? 'wind_dir' : 'wind_dir_en'}/${i}.png`),
       image_length: 8, type: hmUI.data_type.WIND_DIRECTION, show_level: N,
     });
     hmUI.createWidget(hmUI.widget.IMG_LEVEL, {
       x: 302, y: 146, w: 96, h: 34,
-      image_array: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((i) => `wind_kn/${i}.png`),
+      image_array: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((i) => `${FR ? 'wind_kn' : 'wind_kn_en'}/${i}.png`),
       image_length: 13, type: hmUI.data_type.WIND, show_level: N,
     });
     const meteoIcone = hmUI.createWidget(hmUI.widget.IMG, {
@@ -190,18 +245,36 @@ WatchFace({
       if (nuit && nom === 'sunny') nom = 'clear-night';
       if (nuit && nom === 'partly') nom = 'partly-night';
       meteoIcone.setProperty(hmUI.prop.SRC, nom ? `weather/${nom}.png` : '');
+      let cs = '';
+      try {
+        const s = meteo.getForecastWeather().tideData.data[0].sunset;
+        if (s && typeof s.hour === 'number') cs = `${s.hour}:${s.minute < 10 ? '0' : ''}${s.minute}`;
+      } catch (e) {}
+      coucher.setProperty(hmUI.prop.TEXT, cs);
     };
     const majPression = () => {
-      const { hpa, tendance } = lirePression();
+      const { hpa, brut } = lirePression();
       const ok = hpa > 0;
+      let fleche = '';
+      if (ok) {
+        const utc = t.utc;
+        noterPression(brut, utc);
+        const e = ecart3h(brut, utc);
+        if (e !== null) {
+          if (e <= -6) fleche = 'icons/arrow_down_red.png';
+          else if (e <= -3) fleche = 'icons/arrow_down_orange.png';
+          else if (e <= -1) fleche = 'icons/arrow_down.png';
+          else if (e >= 1) fleche = 'icons/arrow_up.png';
+        }
+      }
       pressionTxt.setProperty(hmUI.prop.TEXT, ok ? String(hpa) : '');
-      pressionFleche.setProperty(hmUI.prop.SRC, !ok || !tendance ? '' : (tendance > 0 ? 'icons/arrow_up.png' : 'icons/arrow_down.png'));
+      pressionFleche.setProperty(hmUI.prop.SRC, fleche);
       pressionUnite.setProperty(hmUI.prop.VISIBLE, ok);
       pressionTiret.setProperty(hmUI.prop.VISIBLE, !ok);
     };
     const majTout = () => { majDate(); majMeteo(); majPression(); };
 
-    // Réglage de l'altitude : appui sur la pression -> panneau -100 / -10 / -1 / +1 / +10 / +100 m, OK pour fermer
+    // Réglage de l'altitude : appui sur la pression -> panneau MAISON / MER, -100 à +100 m, OK pour fermer
     const panneau = [];
     const ajout = (w) => { w.setProperty(hmUI.prop.VISIBLE, false); panneau.push(w); return w; };
     ajout(hmUI.createWidget(hmUI.widget.FILL_RECT, {
@@ -210,23 +283,35 @@ WatchFace({
     ajout(hmUI.createWidget(hmUI.widget.STROKE_RECT, {
       x: 70, y: 100, w: 340, h: 292, radius: 28, line_width: 2, color: 0xaab4cd, show_level: N,
     }));
-    ajout(hmUI.createWidget(hmUI.widget.TEXT, {
-      x: 70, y: 112, w: 340, h: 34, text_size: 24, color: 0xaab4cd, align_h: hmUI.align.CENTER_H,
-      text: 'ALTITUDE DU LIEU', show_level: N,
-    }));
+    // Deux altitudes mémorisées : MAISON et MER (le lieu actif est en doré)
+    const fondLieu = [0, 1].map((k) => ajout(hmUI.createWidget(hmUI.widget.FILL_RECT, {
+      x: 92 + k * 156, y: 110, w: 140, h: 40, radius: 14, color: 0x23345e, show_level: N,
+    })));
+    const orLieu = [0, 1].map((k) => ajout(hmUI.createWidget(hmUI.widget.FILL_RECT, {
+      x: 92 + k * 156, y: 110, w: 140, h: 40, radius: 14, color: 0xd4af5a, show_level: N,
+    })));
     const altTexte = ajout(hmUI.createWidget(hmUI.widget.TEXT, {
-      x: 70, y: 144, w: 340, h: 60, text_size: 48, color: 0xffffff, align_h: hmUI.align.CENTER_H,
+      x: 70, y: 152, w: 340, h: 56, text_size: 44, color: 0xffffff, align_h: hmUI.align.CENTER_H,
       text: '', show_level: N,
     }));
-    const afficherAlt = () => altTexte.setProperty(hmUI.prop.TEXT, `${lireAltitude()} m`);
+    const afficherAlt = () => {
+      altTexte.setProperty(hmUI.prop.TEXT, `${lireAltitude()} m`);
+      orLieu.forEach((w, k) => w.setProperty(hmUI.prop.VISIBLE, k === reglages.lieu));
+    };
+    [TXT.maison, TXT.mer].forEach((nom, k) => ajout(hmUI.createWidget(hmUI.widget.BUTTON, {
+      x: 92 + k * 156, y: 110, w: 140, h: 40, text: nom, text_size: 22, color: 0xffffff,
+      normal_src: 'empty.png', press_src: 'empty.png',
+      click_func: () => { reglages.lieu = k; sauverReglages(); afficherAlt(); },
+      show_level: N,
+    })));
     // zone d'appui sur la pression : ouvre le panneau de réglage
     hmUI.createWidget(hmUI.widget.BUTTON, {
       x: 176, y: 104, w: 128, h: 80, text: '', normal_src: 'empty.png', press_src: 'empty.png',
       click_func: () => {
-        afficherAlt();
         boutonBoussole.setProperty(hmUI.prop.VISIBLE, false);
         raccourcis.forEach((w) => w.setProperty(hmUI.prop.VISIBLE, false));
         panneau.forEach((w) => w.setProperty(hmUI.prop.VISIBLE, true));
+        afficherAlt();
       },
       show_level: N,
     });

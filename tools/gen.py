@@ -154,6 +154,14 @@ for i,v in enumerate(KN):
     d.text((x0,SH-4),v,font=fs,fill=DATA+(255,),anchor='ls')
     d.text((x0+w+5,SH-4),'nd',font=fu,fill=GRAY+(255,),anchor='ls')
     im.save(f'{A}/wind_kn/{i}.png')
+# version anglaise (unité kn)
+os.makedirs(f'{A}/wind_kn_en',exist_ok=True)
+for i,v in enumerate(KN):
+    im=Image.new('RGBA',(96,SH),(0,0,0,0)); d=ImageDraw.Draw(im)
+    w=d.textlength(v,font=fs); tot=w+5+d.textlength('kn',font=fu); x0=(96-tot)/2
+    d.text((x0,SH-4),v,font=fs,fill=DATA+(255,),anchor='ls')
+    d.text((x0+w+5,SH-4),'kn',font=fu,fill=GRAY+(255,),anchor='ls')
+    im.save(f'{A}/wind_kn_en/{i}.png')
 
 # --- aiguilles (image étroite, pivot = centre du cadran)
 def hand(name, w, length, tail, body, line=None, aod=False):
@@ -204,6 +212,21 @@ for nom,up in (('up',True),('down',False)):
     if up: c.move_to(9,16); c.line_to(9,3); c.move_to(4,8); c.line_to(9,3); c.line_to(14,8)
     else: c.move_to(9,2); c.line_to(9,15); c.move_to(4,10); c.line_to(9,15); c.line_to(14,10)
     c.stroke(); s3.write_to_png(f'{A}/icons/arrow_{nom}.png')
+# flèches de baisse rapide sur 3 h : orange (3 hPa ou plus), rouge (6 hPa ou plus)
+for nom,col in (('down_orange',(255,150,40)),('down_red',(235,50,50))):
+    s3=cairo.ImageSurface(cairo.FORMAT_ARGB32,18,18); c=cairo.Context(s3)
+    c.set_source_rgb(*hexc(col)); c.set_line_width(3); c.set_line_cap(cairo.LINE_CAP_ROUND); c.set_line_join(cairo.LINE_JOIN_ROUND)
+    c.move_to(9,2); c.line_to(9,15); c.move_to(4,10); c.line_to(9,15); c.line_to(14,10)
+    c.stroke(); s3.write_to_png(f'{A}/icons/arrow_{nom}.png')
+# coucher du soleil (22x22) : demi-soleil sur l'horizon et flèche vers le bas
+s3=cairo.ImageSurface(cairo.FORMAT_ARGB32,22,22); c=cairo.Context(s3)
+c.set_source_rgb(*hexc((212,175,90))); c.set_line_width(2); c.set_line_cap(cairo.LINE_CAP_ROUND)
+c.arc(11,15,5,math.pi,2*math.pi); c.fill()
+for a_ in (180,225,270,315,360):
+    r_=math.radians(a_); c.move_to(11+7.5*math.cos(r_),15+7.5*math.sin(r_)); c.line_to(11+9.5*math.cos(r_),15+9.5*math.sin(r_)); c.stroke()
+c.move_to(1,18); c.line_to(21,18); c.stroke()
+c.move_to(11,1.5); c.line_to(11,6); c.move_to(8.5,4); c.line_to(11,6.5); c.line_to(13.5,4); c.stroke()
+s3.write_to_png(f'{A}/icons/sunset.png')
 print('fleches ok')
 
 # --- direction du vent : 8 secteurs (0 = vent du N ... 7 = vent du NO), flèche vers où souffle le vent + lettres FR
@@ -219,4 +242,8 @@ for i,l in enumerate(LET):
     S2.write_to_png('/tmp/wd.png')
     im=Image.open('/tmp/wd.png').convert('RGBA'); d=ImageDraw.Draw(im)
     d.text((34,17),l,font=fl,fill=(170,200,240,255),anchor='lm'); im.save(f'{A}/wind_dir/{i}.png')
+    # version anglaise (W au lieu de O)
+    im=Image.open('/tmp/wd.png').convert('RGBA'); d=ImageDraw.Draw(im)
+    d.text((34,17),l.replace('O','W'),font=fl,fill=(170,200,240,255),anchor='lm')
+    os.makedirs(f'{A}/wind_dir_en',exist_ok=True); im.save(f'{A}/wind_dir_en/{i}.png')
 print('direction ok')
