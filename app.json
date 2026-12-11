@@ -37,6 +37,58 @@
       "platforms": [
         {
           "st": "r",
+          "deviceSource": 229
+        },
+        {
+          "st": "r",
+          "deviceSource": 230
+        },
+        {
+          "st": "r",
+          "deviceSource": 242
+        },
+        {
+          "st": "r",
+          "deviceSource": 6095106
+        },
+        {
+          "st": "r",
+          "deviceSource": 8126720
+        },
+        {
+          "st": "r",
+          "deviceSource": 8126721
+        },
+        {
+          "st": "r",
+          "deviceSource": 8126727
+        },
+        {
+          "st": "r",
+          "deviceSource": 8519936
+        },
+        {
+          "st": "r",
+          "deviceSource": 8519937
+        },
+        {
+          "st": "r",
+          "deviceSource": 8519939
+        },
+        {
+          "st": "r",
+          "deviceSource": 8716544
+        },
+        {
+          "st": "r",
+          "deviceSource": 8716545
+        },
+        {
+          "st": "r",
+          "deviceSource": 8716547
+        },
+        {
+          "st": "r",
           "deviceSource": 9568512
         },
         {
@@ -46,6 +98,98 @@
         {
           "st": "r",
           "deviceSource": 9568515
+        },
+        {
+          "st": "r",
+          "deviceSource": 9978112
+        },
+        {
+          "st": "r",
+          "deviceSource": 9978113
+        },
+        {
+          "st": "r",
+          "deviceSource": 10486016
+        },
+        {
+          "st": "r",
+          "deviceSource": 10486017
+        },
+        {
+          "st": "r",
+          "deviceSource": 10486019
+        },
+        {
+          "st": "r",
+          "deviceSource": 10551552
+        },
+        {
+          "st": "r",
+          "deviceSource": 10551553
+        },
+        {
+          "st": "r",
+          "deviceSource": 10551555
+        },
+        {
+          "st": "r",
+          "deviceSource": 10813697
+        },
+        {
+          "st": "r",
+          "deviceSource": 10813699
+        },
+        {
+          "st": "r",
+          "deviceSource": 10879232
+        },
+        {
+          "st": "r",
+          "deviceSource": 10879233
+        },
+        {
+          "st": "r",
+          "deviceSource": 10879235
+        },
+        {
+          "st": "r",
+          "deviceSource": 11075840
+        },
+        {
+          "st": "r",
+          "deviceSource": 11075841
+        },
+        {
+          "st": "r",
+          "deviceSource": 11092224
+        },
+        {
+          "st": "r",
+          "deviceSource": 11092225
+        },
+        {
+          "st": "r",
+          "deviceSource": 11141376
+        },
+        {
+          "st": "r",
+          "deviceSource": 11141377
+        },
+        {
+          "st": "r",
+          "deviceSource": 11141379
+        },
+        {
+          "st": "r",
+          "deviceSource": 11145472
+        },
+        {
+          "st": "r",
+          "deviceSource": 11145473
+        },
+        {
+          "st": "r",
+          "deviceSource": 11145475
         }
       ],
       "designWidth": 480
