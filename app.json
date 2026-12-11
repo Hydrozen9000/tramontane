@@ -4,7 +4,7 @@
     "appId": 1099211,
     "appName": "Tramontane",
     "appType": "watchface",
-    "version": { "code": 3, "name": "1.2.0" },
+    "version": { "code": 5, "name": "1.2.2" },
     "icon": "icon.png",
     "vender": "Hydrozen9000",
     "cover": ["cover.png"],

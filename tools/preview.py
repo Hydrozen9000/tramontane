@@ -4,12 +4,12 @@ A='assets/common.r'; aod = len(sys.argv)>1 and sys.argv[1]=='aod'
 im=Image.open(f'{A}/bg_aod.png' if aod else f'{A}/bg.png').convert('RGBA')
 def paste(p,x,y): t=Image.open(p).convert('RGBA'); im.alpha_composite(t,(int(x),int(y)))
 d='time_aod' if aod else 'time'; x=152 if aod else 129
-for ch in '10': paste(f'{A}/{d}/{ch}.png',x,278); x+=40
-paste(f'{A}/{d}/colon.png',x,278); x+=16
-for ch in '09': paste(f'{A}/{d}/{ch}.png',x,278); x+=40
+for ch in '10': paste(f'{A}/{d}/{ch}.png',x,290); x+=40
+paste(f'{A}/{d}/colon.png',x,290); x+=16
+for ch in '09': paste(f'{A}/{d}/{ch}.png',x,290); x+=40
 if not aod:
     x+=6
-    for ch in '36': paste(f'{A}/data/{ch}.png',x,304); x+=20
+    for ch in '36': paste(f'{A}/data/{ch}.png',x,316); x+=20
 dr=ImageDraw.Draw(im); f=ImageFont.truetype('/usr/share/fonts/truetype/google-fonts/ofl/roboto/Roboto[wdth,wght].ttf',30)
 f=ImageFont.truetype('/usr/share/fonts/truetype/google-fonts/ofl/roboto/Roboto[wdth,wght].ttf',24)
 dr.text((370,240),'VEN. 11',font=f,anchor='mm',fill=(110,110,110) if aod else (240,242,247))

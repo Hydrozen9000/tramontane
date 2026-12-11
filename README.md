@@ -22,10 +22,10 @@ Cadran hybride pour montre Amazfit Balance 2 (Zepp OS), pensé pour les kitesurf
 La montre mesure la pression là où elle se trouve. Pour la comparer aux cartes météo (1013 hPa, anticyclone, dépression), le cadran la ramène au niveau de la mer à partir de l'altitude du lieu. Il faut donc la régler une fois :
 
 1. Appuyez sur la pression, en haut au centre du cadran.
-2. Réglez l'altitude avec les boutons −100, −10, +10, +100.
+2. Réglez l'altitude au mètre près avec les boutons −100, −10, −1, +1, +10, +100.
 3. Appuyez sur OK.
 
-L'altitude est mémorisée dans la montre. Vous la trouverez sur Géoportail (clic droit sur votre domicile, « Adresse / coordonnées du lieu »). Par défaut elle vaut 0 m : la pression affichée est alors la pression mesurée, sans correction.
+L'altitude est mémorisée dans la montre. Vous la trouverez sur Géoportail (clic droit sur votre domicile, « Adresse / coordonnées du lieu »). Par défaut elle vaut 0 m : la pression affichée est alors la pression mesurée, sans correction. Une réinstallation du cadran remet l'altitude à 0 : pensez à la régler de nouveau.
 
 ![Réglage de l'altitude](docs/reglage-altitude.png)
 

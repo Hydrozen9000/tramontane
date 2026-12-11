@@ -15,7 +15,7 @@ const chiffres = (dossier) => [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((i) => `${dossi
 const DATA = chiffres('data');
 
 // Heure digitale HH:MM (176 px) + secondes en petit (2 x 20 px) après un espace de 6 px = 222 px, centrée
-const DW = 40, CW = 16, X0 = 129, Y0 = 278;
+const DW = 40, CW = 16, X0 = 129, Y0 = 290;
 
 // Pression : dernière mesure du baromètre de la montre (fichier système, pascals, flottants 32 bits),
 // ramenée au niveau de la mer pour l'altitude réglée par l'utilisateur (comparable aux cartes météo).
@@ -189,21 +189,21 @@ WatchFace({
     };
     const majTout = () => { majDate(); majMeteo(); majPression(); };
 
-    // Réglage de l'altitude : appui sur la pression -> panneau -100 / -10 / +10 / +100 m, OK pour fermer
+    // Réglage de l'altitude : appui sur la pression -> panneau -100 / -10 / -1 / +1 / +10 / +100 m, OK pour fermer
     const panneau = [];
     const ajout = (w) => { w.setProperty(hmUI.prop.VISIBLE, false); panneau.push(w); return w; };
     ajout(hmUI.createWidget(hmUI.widget.FILL_RECT, {
-      x: 70, y: 120, w: 340, h: 240, radius: 28, color: 0x0a1430, show_level: N,
+      x: 70, y: 100, w: 340, h: 292, radius: 28, color: 0x0a1430, show_level: N,
     }));
     ajout(hmUI.createWidget(hmUI.widget.STROKE_RECT, {
-      x: 70, y: 120, w: 340, h: 240, radius: 28, line_width: 2, color: 0xaab4cd, show_level: N,
+      x: 70, y: 100, w: 340, h: 292, radius: 28, line_width: 2, color: 0xaab4cd, show_level: N,
     }));
     ajout(hmUI.createWidget(hmUI.widget.TEXT, {
-      x: 70, y: 132, w: 340, h: 34, text_size: 24, color: 0xaab4cd, align_h: hmUI.align.CENTER_H,
+      x: 70, y: 112, w: 340, h: 34, text_size: 24, color: 0xaab4cd, align_h: hmUI.align.CENTER_H,
       text: 'ALTITUDE DU LIEU', show_level: N,
     }));
     const altTexte = ajout(hmUI.createWidget(hmUI.widget.TEXT, {
-      x: 70, y: 166, w: 340, h: 60, text_size: 48, color: 0xffffff, align_h: hmUI.align.CENTER_H,
+      x: 70, y: 144, w: 340, h: 60, text_size: 48, color: 0xffffff, align_h: hmUI.align.CENTER_H,
       text: '', show_level: N,
     }));
     const afficherAlt = () => altTexte.setProperty(hmUI.prop.TEXT, `${lireAltitude()} m`);
@@ -217,10 +217,10 @@ WatchFace({
       },
       show_level: N,
     });
-    const pas = [-100, -10, 10, 100];
+    const pas = [-100, -10, -1, 1, 10, 100];
     pas.forEach((d, k) => {
       ajout(hmUI.createWidget(hmUI.widget.BUTTON, {
-        x: 86 + k * 80, y: 236, w: 68, h: 52, radius: 14, text: (d > 0 ? '+' : '') + d, text_size: 24,
+        x: 92 + (k % 3) * 102, y: 214 + Math.floor(k / 3) * 60, w: 92, h: 50, radius: 14, text: (d > 0 ? '+' : '') + d, text_size: 24,
         color: 0xffffff, normal_color: 0x23345e, press_color: 0x3c5590,
         click_func: () => {
           const v = Math.max(-400, Math.min(6000, lireAltitude() + d));
@@ -235,7 +235,7 @@ WatchFace({
       majPression();
     };
     ajout(hmUI.createWidget(hmUI.widget.BUTTON, {
-      x: 180, y: 298, w: 120, h: 48, radius: 14, text: 'OK', text_size: 26,
+      x: 180, y: 336, w: 120, h: 46, radius: 14, text: 'OK', text_size: 26,
       color: 0x0a1430, normal_color: 0xd4af5a, press_color: 0xb8964a,
       click_func: fermer, show_level: N,
     }));
