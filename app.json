@@ -1,7 +1,7 @@
 {
   "configVersion": "v3",
   "app": {
-    "appId": 1099211,
+    "appId": 1140807,
     "appName": "Tramontane",
     "appType": "watchface",
     "version": { "code": 5, "name": "1.2.2" },
