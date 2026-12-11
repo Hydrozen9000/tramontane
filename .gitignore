@@ -1,0 +1,6 @@
+dist/
+node_modules/
+*.zab
+*.zip
+preview.png
+preview_aod.png

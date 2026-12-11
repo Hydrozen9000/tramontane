@@ -1,0 +1,67 @@
+# Tramontane
+
+Cadran hybride pour montre Amazfit Balance 2 (Zepp OS), pensé pour les kitesurfeurs et windsurfeurs de Méditerranée : vent en nœuds avec sa direction, pression atmosphérique réelle mesurée au poignet, boussole, et les infos du quotidien.
+
+![Aperçu du cadran](docs/apercu.png)
+
+## Ce qu'affiche le cadran
+
+- Aiguilles Dauphine, trotteuse dorée, et heure numérique avec les secondes
+- Fond bleu nuit soleillé, date dans un guichet à 3 h
+- Météo du moment : icône et température
+- Pression atmosphérique en hPa, ramenée au niveau de la mer, avec une flèche de tendance
+- Vent en nœuds et direction (flèche vers où souffle le vent, secteur d'origine N, NE, E, SE, S, SO, O, NO)
+- Boussole à 9 h : un appui ouvre l'appli Boussole de la montre
+- En bas : pouls, batterie, pas
+- Écran toujours allumé sobre, en gris sur fond noir, pour la batterie
+
+![Écran toujours allumé](docs/ecran-toujours-allume.png)
+
+## Régler l'altitude
+
+La montre mesure la pression là où elle se trouve. Pour la comparer aux cartes météo (1013 hPa, anticyclone, dépression), le cadran la ramène au niveau de la mer à partir de l'altitude du lieu. Il faut donc la régler une fois :
+
+1. Appuyez sur la pression, en haut au centre du cadran.
+2. Réglez l'altitude avec les boutons −100, −10, +10, +100.
+3. Appuyez sur OK.
+
+L'altitude est mémorisée dans la montre. Vous la trouverez sur Géoportail (clic droit sur votre domicile, « Adresse / coordonnées du lieu »). Par défaut elle vaut 0 m : la pression affichée est alors la pression mesurée, sans correction.
+
+![Réglage de l'altitude](docs/reglage-altitude.png)
+
+## Bon à savoir
+
+- **Vent** : Zepp ne fournit aux cadrans que la force du vent sur l'échelle de Beaufort (0 à 12), issue de la prévision météo de l'endroit où se trouve le téléphone. Le cadran affiche la vitesse moyenne de chaque classe en nœuds : c'est une estimation, sans les rafales. Pour décider d'une session, gardez vos balises et vos prévisions habituelles.
+- **Direction du vent** : 8 secteurs de 45°.
+- **Pression** : lue dans le fichier du baromètre de la montre. Cette méthode n'est pas officielle chez Zepp. Si elle ne fonctionne pas sur votre montre, un tiret s'affiche.
+- **Boussole** : le raccourci vers l'appli Boussole n'est pas officiel non plus. S'il ne répond pas, le reste du cadran fonctionne normalement.
+- Une montée en altitude fait baisser la pression affichée sans que la météo change : la valeur n'est juste qu'à l'altitude réglée.
+
+## Installation (mode développeur)
+
+1. Dans l'appli Zepp : Profil > Paramètres > À propos, appuyez 7 fois sur le logo Zepp pour activer le mode développeur.
+2. Sur un PC Windows : double-cliquez sur `tools/installer-windows.bat`. Il installe Node.js 22 portable et l'outil Zepp, ouvre la connexion à votre compte Zepp, puis affiche un QR code.
+3. Dans l'appli Zepp : Périphérique > Mode développeur > +, scannez le QR code, puis Installer.
+
+Avec Node.js 22 déjà installé, ailleurs que sous Windows :
+
+```
+npm install -g @zeppos/zeus-cli
+zeus login
+zeus preview -t "Amazfit Balance 2" --js2bin false
+```
+
+## Structure
+
+- `watchface/index.js` : le code du cadran (API Zepp OS 1.0)
+- `assets/common.r/` : images (chiffres, aiguilles, icônes, fonds)
+- `tools/gen.py` et `tools/styles.py` : génèrent toutes les images (Python, Pillow, cairocffi)
+- `tools/preview.py` : génère les aperçus
+
+## Licence
+
+MIT. © Hydrozen9000 2026. Vous pouvez réutiliser et modifier ce cadran, à condition de garder la mention du copyright et de la licence.
+
+---
+
+**English summary.** Tramontane is a hybrid watch face for the Amazfit Balance 2 (Zepp OS), made for Mediterranean kitesurfers: wind in knots with direction, sea-level pressure from the watch barometer (set your altitude by tapping the pressure), compass shortcut, weather, heart rate, battery and steps. Wind speed is estimated from the Beaufort level provided by Zepp. MIT licensed.

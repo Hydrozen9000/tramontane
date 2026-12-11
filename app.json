@@ -1,0 +1,38 @@
+{
+  "configVersion": "v3",
+  "app": {
+    "appId": 1099211,
+    "appName": "Tramontane",
+    "appType": "watchface",
+    "version": { "code": 3, "name": "1.2.0" },
+    "icon": "icon.png",
+    "vender": "Hydrozen9000",
+    "cover": ["cover.png"],
+    "description": "Cadran Tramontane - vent en noeuds, direction, barometre, boussole"
+  },
+  "runtime": {
+    "apiVersion": { "compatible": "1.0.0", "target": "1.0.1", "minVersion": "1.0.0" }
+  },
+  "permissions": [],
+  "targets": {
+    "common": {
+      "module": {
+        "watchface": {
+          "path": "watchface/index",
+          "main": 1,
+          "editable": 0,
+          "lockscreen": 1,
+          "photoscreen": 0
+        }
+      },
+      "platforms": [{ "st": "r" }],
+      "designWidth": 480
+    }
+  },
+  "i18n": {
+    "en-US": { "appName": "Tramontane" },
+    "fr-FR": { "appName": "Tramontane" }
+  },
+  "defaultLanguage": "fr-FR",
+  "debug": false
+}
