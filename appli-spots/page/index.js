@@ -4,7 +4,23 @@ import * as hmUI from '@zos/ui'
 import { BasePage } from '@zeppos/zml/base-page'
 import { SPOTS, NB_SPOTS, AUCUN, lireChoix, sauverChoix, demandeSpot, sauverSpot, programmerReveil } from '../utils/spots'
 
-const SECTEURS = ['N', 'NE', 'E', 'SE', 'S', 'SO', 'O', 'NO']
+import { getLanguage } from '@zos/settings'
+
+// Français si la montre est en français (code 6), anglais sinon
+let FR = true
+try { FR = getLanguage() === 6 } catch (e) {}
+const T = FR ? {
+  maj: 'Actualiser', position: 'Ma position', meteoMontre: 'météo de la montre', chezToi: 'chez toi', spot: 'spot',
+  montre: 'Montre', desactive: 'Spot désactivé :\nle cadran suit la montre', rien: 'Aucune mise à jour à faire',
+  enCours: 'Mise à jour…', pasDonnees: 'Pas de données (internet ?)', rafales: 'rafales', nd: 'nd', majA: 'Mis à jour à',
+  ancien: 'Téléphone : ancienne version', erreur: 'Erreur d\'enregistrement', injoignable: 'Téléphone injoignable',
+} : {
+  maj: 'Refresh', position: 'My location', meteoMontre: 'watch weather', chezToi: 'home', spot: 'spot',
+  montre: 'Watch', desactive: 'Spot off:\nthe face follows the watch', rien: 'Nothing to update',
+  enCours: 'Updating…', pasDonnees: 'No data (internet?)', rafales: 'gusts', nd: 'kn', majA: 'Updated at',
+  ancien: 'Phone: old version', erreur: 'Save error', injoignable: 'Phone unreachable',
+}
+const SECTEURS = FR ? ['N', 'NE', 'E', 'SE', 'S', 'SO', 'O', 'NO'] : ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW']
 const secteur = (deg) => SECTEURS[Math.round(((deg % 360) + 360) % 360 / 45) % 8]
 
 let titre, numero, vent, detail, etat
@@ -41,7 +57,7 @@ Page(BasePage({
       align_h: hmUI.align.CENTER_H, align_v: hmUI.align.CENTER_V,
     })
     hmUI.createWidget(hmUI.widget.BUTTON, {
-      x: 140, y: 360, w: 200, h: 60, radius: 18, text: 'Actualiser', text_size: 28,
+      x: 140, y: 360, w: 200, h: 60, radius: 18, text: T.maj, text_size: 28,
       normal_color: 0x23345e, press_color: 0x3c5590, color: 0xffffff,
       click_func: () => this.actualiser(),
     })
@@ -50,8 +66,8 @@ Page(BasePage({
     programmerReveil(false) // mise à jour automatique toutes les 30 min, même appli fermée
   },
   afficherSpot() {
-    titre.setProperty(hmUI.prop.TEXT, idx === AUCUN ? 'Ma position' : SPOTS[idx].nom)
-    numero.setProperty(hmUI.prop.TEXT, idx === AUCUN ? 'météo de la montre' : (SPOTS[idx].terre ? 'chez toi' : `spot ${idx + 1} / ${NB_SPOTS}`))
+    titre.setProperty(hmUI.prop.TEXT, idx === AUCUN ? T.position : SPOTS[idx].nom)
+    numero.setProperty(hmUI.prop.TEXT, idx === AUCUN ? T.meteoMontre : (SPOTS[idx].terre ? T.chezToi : `${T.spot} ${idx + 1} / ${NB_SPOTS}`))
     vent.setProperty(hmUI.prop.TEXT, '--')
     detail.setProperty(hmUI.prop.TEXT, '')
   },
@@ -67,29 +83,29 @@ Page(BasePage({
     if (idx === AUCUN) {
       // spot désactivé : le cadran reprend la météo, la pression et le coefficient de la montre
       try { sauverSpot({ ok: false, utc: Date.now() }) } catch (e) {}
-      vent.setProperty(hmUI.prop.TEXT, 'Montre')
-      detail.setProperty(hmUI.prop.TEXT, 'Spot désactivé :\nle cadran suit la montre')
-      etat.setProperty(hmUI.prop.TEXT, 'Aucune mise à jour à faire')
+      vent.setProperty(hmUI.prop.TEXT, T.montre)
+      detail.setProperty(hmUI.prop.TEXT, T.desactive)
+      etat.setProperty(hmUI.prop.TEXT, T.rien)
       return
     }
-    etat.setProperty(hmUI.prop.TEXT, 'Mise à jour…')
+    etat.setProperty(hmUI.prop.TEXT, T.enCours)
     this.request(demandeSpot(idx))
       .then((d) => {
         if (demande !== idx) return // on a changé de spot entre-temps
-        if (!d || !d.ok) { etat.setProperty(hmUI.prop.TEXT, 'Pas de données (internet ?)'); return }
-        vent.setProperty(hmUI.prop.TEXT, `${d.vent} nd`)
+        if (!d || !d.ok) { etat.setProperty(hmUI.prop.TEXT, T.pasDonnees); return }
+        vent.setProperty(hmUI.prop.TEXT, `${d.vent} ${T.nd}`)
         const temp = typeof d.temp === 'number' ? `${d.temp}° · ` : ''
-        detail.setProperty(hmUI.prop.TEXT, `rafales ${d.rafales} nd · ${secteur(d.dir)}\n${temp}${d.hpa} hPa`)
+        detail.setProperty(hmUI.prop.TEXT, `${T.rafales} ${d.rafales} ${T.nd} · ${secteur(d.dir)}\n${temp}${d.hpa} hPa`)
         const h = new Date(d.utc)
         etat.setProperty(hmUI.prop.TEXT, d.v >= 3
-          ? `Mis à jour à ${h.getHours()}:${String(h.getMinutes()).padStart(2, '0')}`
-          : 'Téléphone : ancienne version')
+          ? `${T.majA} ${h.getHours()}:${String(h.getMinutes()).padStart(2, '0')}`
+          : T.ancien)
         try {
           sauverSpot(d)
         } catch (e) {
-          etat.setProperty(hmUI.prop.TEXT, 'Erreur d\'enregistrement')
+          etat.setProperty(hmUI.prop.TEXT, T.erreur)
         }
       })
-      .catch(() => { if (demande === idx) etat.setProperty(hmUI.prop.TEXT, 'Téléphone injoignable') })
+      .catch(() => { if (demande === idx) etat.setProperty(hmUI.prop.TEXT, T.injoignable) })
   },
 }))
