@@ -171,23 +171,43 @@ function mareeDuMoment(utc) {
 // L'appli écrit spot.json (vent réel en nœuds, rafales, direction, nom du spot) ; le cadran le lit.
 // L'appli le remet à jour toutes les 30 min ; si le fichier manque ou a plus de 3 heures,
 // le cadran revient aux données de la montre (Zepp, baromètre, coefficient).
-const SPOTS_APPID = 1141197; // appId de Tramontane Spots dans la boutique Zepp
+// Numéros de l'appli : celui de la boutique Zepp, puis des numéros réservés aux versions d'essai.
+// Le cadran prend le fichier le plus récent parmi eux.
+const SPOTS_APPIDS = [1141197, 27142, 27143, 27144, 27145, 27146, 27147, 27148, 27149];
+let spotsAppid = SPOTS_APPIDS[0]; // appli à ouvrir d'un appui sur le vent
 const SPOT_MAX_AGE = 3 * 3600000;
-function lireSpot(utc) {
+function utf8(buf) {
+  let txt = '';
+  for (let i = 0; i < buf.length; i++) {
+    const c = buf[i];
+    if (c < 0x80) txt += String.fromCharCode(c);
+    else if (c >= 0xc0 && c < 0xe0 && i + 1 < buf.length) { txt += String.fromCharCode(((c & 0x1f) << 6) | (buf[++i] & 0x3f)); }
+    else if (c >= 0xe0 && c < 0xf0 && i + 2 < buf.length) { txt += String.fromCharCode(((c & 0x0f) << 12) | ((buf[++i] & 0x3f) << 6) | (buf[++i] & 0x3f)); }
+    else if (c >= 0xf0) i += 3;
+  }
+  return txt;
+}
+function lireFichierSpot(appid) {
   try {
-    const opt = { appid: SPOTS_APPID };
+    const opt = { appid };
     const [st, err] = hmFS.stat('spot.json', opt);
     if (err !== 0 || !st.size) return null;
     const buf = new Uint8Array(st.size);
     const fd = hmFS.open('spot.json', hmFS.O_RDONLY, opt);
     hmFS.read(fd, buf.buffer, 0, st.size);
     hmFS.close(fd);
-    let txt = '';
-    for (let i = 0; i < buf.length; i++) txt += String.fromCharCode(buf[i]);
-    const d = JSON.parse(txt);
-    if (!d || !d.ok || typeof d.vent !== 'number' || !(utc - d.utc < SPOT_MAX_AGE)) return null;
-    return d;
+    return JSON.parse(utf8(buf));
   } catch (e) { return null; }
+}
+function lireSpot(utc) {
+  let d = null;
+  for (const id of SPOTS_APPIDS) {
+    const x = lireFichierSpot(id);
+    if (x && typeof x.utc === 'number' && (!d || x.utc > d.utc)) { d = x; spotsAppid = id; }
+  }
+  // « Ma position » écrit ok: false : le cadran revient alors aux données de la montre
+  if (!d || !d.ok || typeof d.vent !== 'number' || !(utc - d.utc < SPOT_MAX_AGE)) return null;
+  return d;
 }
 
 WatchFace({
@@ -332,7 +352,7 @@ WatchFace({
     // Appui sur le vent quand un spot est actif : ouvre l'appli Tramontane Spots (pour actualiser)
     const boutonSpot = hmUI.createWidget(hmUI.widget.BUTTON, {
       x: 304, y: 100, w: 100, h: 84, text: '', normal_src: 'empty.png', press_src: 'empty.png',
-      click_func: () => { try { hmApp.startApp({ appid: SPOTS_APPID, url: 'page/index', native: false }); } catch (e) {} },
+      click_func: () => { try { hmApp.startApp({ appid: spotsAppid, url: 'page/index', native: false }); } catch (e) {} },
       show_level: N,
     });
     let spotActif = false;

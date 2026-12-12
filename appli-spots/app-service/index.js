@@ -2,16 +2,17 @@
 // il redemande la météo du spot choisi au téléphone et met à jour spot.json pour le cadran.
 import { BasePage } from '@zeppos/zml/base-page'
 import { exit } from '@zos/app-service'
-import { lireChoix, demandeSpot, sauverSpot, programmerReveil, AUCUN } from '../utils/spots'
+import { lireSpots, lireChoix, demandeSpot, sauverSpot, programmerReveil } from '../utils/spots'
 
 AppService(BasePage({
   onInit() {
     programmerReveil(true) // prochain réveil dans 30 min, même si le téléphone ne répond pas
     const fin = () => { try { exit() } catch (e) {} }
     setTimeout(fin, 45000) // sécurité : jamais plus de 45 s
-    const i = lireChoix()
-    if (i === AUCUN) { fin(); return }
-    this.request(demandeSpot(i))
+    const spots = lireSpots()
+    const i = lireChoix(spots.length)
+    if (i >= spots.length) { fin(); return } // « Ma position » : rien à mettre à jour
+    this.request(demandeSpot(spots[i]))
       .then((d) => { if (d && d.ok) { try { sauverSpot(d) } catch (e) {} } fin() })
       .catch(fin)
   },

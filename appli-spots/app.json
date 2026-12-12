@@ -5,12 +5,12 @@
     "appName": "Tramontane Spots",
     "appType": "app",
     "version": {
-      "code": 8,
-      "name": "0.4.1"
+      "code": 11,
+      "name": "0.5.2"
     },
     "icon": "icon.png",
     "vender": "Hydrozen9000",
-    "description": "Meteo reelle de 5 spots de kite, pour le cadran Tramontane"
+    "description": "Meteo reelle de vos spots de kite, pour le cadran Tramontane"
   },
   "permissions": [
     "device:os.local_storage",
@@ -39,6 +39,9 @@
           "services": [
             "app-service/index"
           ]
+        },
+        "setting": {
+          "path": "setting/index"
         }
       },
       "platforms": [

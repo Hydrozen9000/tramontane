@@ -1,8 +1,8 @@
-// Côté montre : choix du spot (5 spots), météo réelle du spot, enregistrement dans spot.json pour le cadran Tramontane
+// Côté montre : choix du spot (liste réglée dans l'appli Zepp), météo réelle du spot, enregistrement dans spot.json pour le cadran Tramontane
 // Ensuite, le service en arrière-plan la remet à jour toutes les 30 minutes
 import * as hmUI from '@zos/ui'
 import { BasePage } from '@zeppos/zml/base-page'
-import { SPOTS, NB_SPOTS, AUCUN, lireChoix, sauverChoix, demandeSpot, sauverSpot, programmerReveil } from '../utils/spots'
+import { lireSpots, sauverSpots, lireChoix, sauverChoix, demandeSpot, sauverSpot, programmerReveil } from '../utils/spots'
 
 import { getLanguage } from '@zos/settings'
 
@@ -10,12 +10,12 @@ import { getLanguage } from '@zos/settings'
 let FR = true
 try { FR = getLanguage() === 6 } catch (e) {}
 const T = FR ? {
-  maj: 'Actualiser', position: 'Ma position', meteoMontre: 'météo de la montre', chezToi: 'chez toi', spot: 'spot',
+  maj: 'Actualiser', position: 'Ma position', meteoMontre: 'météo de la montre', spot: 'spot',
   montre: 'Montre', desactive: 'Spot désactivé :\nle cadran suit la montre', rien: 'Aucune mise à jour à faire',
   enCours: 'Mise à jour…', pasDonnees: 'Pas de données (internet ?)', rafales: 'rafales', nd: 'nd', majA: 'Mis à jour à',
   ancien: 'Téléphone : ancienne version', erreur: 'Erreur d\'enregistrement', injoignable: 'Téléphone injoignable',
 } : {
-  maj: 'Refresh', position: 'My location', meteoMontre: 'watch weather', chezToi: 'home', spot: 'spot',
+  maj: 'Refresh', position: 'My location', meteoMontre: 'watch weather', spot: 'spot',
   montre: 'Watch', desactive: 'Spot off:\nthe face follows the watch', rien: 'Nothing to update',
   enCours: 'Updating…', pasDonnees: 'No data (internet?)', rafales: 'gusts', nd: 'kn', majA: 'Updated at',
   ancien: 'Phone: old version', erreur: 'Save error', injoignable: 'Phone unreachable',
@@ -25,10 +25,13 @@ const secteur = (deg) => SECTEURS[Math.round(((deg % 360) + 360) % 360 / 45) % 8
 
 let titre, numero, vent, detail, etat
 let idx = 0
+let SPOTS = []
+const AUCUN = () => SPOTS.length // dernier choix : « Ma position »
 
 Page(BasePage({
   build() {
-    idx = lireChoix()
+    SPOTS = lireSpots()
+    idx = lireChoix(SPOTS.length)
     const fleche = (x, txt, d) => hmUI.createWidget(hmUI.widget.BUTTON, {
       x, y: 40, w: 80, h: 80, radius: 40, text: txt, text_size: 40,
       normal_color: 0x23345e, press_color: 0x3c5590, color: 0xd4af5a,
@@ -64,15 +67,32 @@ Page(BasePage({
     this.afficherSpot()
     this.actualiser()
     programmerReveil(false) // mise à jour automatique toutes les 30 min, même appli fermée
+    this.chargerSpots()
+  },
+  // Liste des spots réglée dans l'appli Zepp du téléphone
+  chargerSpots() {
+    this.request({ method: 'LISTE_SPOTS' })
+      .then((l) => {
+        if (!Array.isArray(l) || !l.length || JSON.stringify(l) === JSON.stringify(SPOTS)) return
+        const actuel = idx < SPOTS.length ? SPOTS[idx].nom : null
+        SPOTS = l
+        sauverSpots(l)
+        const j = l.findIndex((s) => s.nom === actuel)
+        idx = actuel === null ? AUCUN() : (j >= 0 ? j : 0)
+        sauverChoix(idx)
+        this.afficherSpot()
+        this.actualiser()
+      })
+      .catch(() => {})
   },
   afficherSpot() {
-    titre.setProperty(hmUI.prop.TEXT, idx === AUCUN ? T.position : SPOTS[idx].nom)
-    numero.setProperty(hmUI.prop.TEXT, idx === AUCUN ? T.meteoMontre : (SPOTS[idx].terre ? T.chezToi : `${T.spot} ${idx + 1} / ${NB_SPOTS}`))
+    titre.setProperty(hmUI.prop.TEXT, idx === AUCUN() ? T.position : SPOTS[idx].nom)
+    numero.setProperty(hmUI.prop.TEXT, idx === AUCUN() ? T.meteoMontre : `${T.spot} ${idx + 1} / ${SPOTS.length}`)
     vent.setProperty(hmUI.prop.TEXT, '--')
     detail.setProperty(hmUI.prop.TEXT, '')
   },
   changer(d) {
-    idx = (idx + d + AUCUN + 1) % (AUCUN + 1)
+    idx = (idx + d + AUCUN() + 1) % (AUCUN() + 1)
     sauverChoix(idx)
     this.afficherSpot()
     this.actualiser()
@@ -80,7 +100,7 @@ Page(BasePage({
   },
   actualiser() {
     const demande = idx
-    if (idx === AUCUN) {
+    if (idx === AUCUN()) {
       // spot désactivé : le cadran reprend la météo, la pression et le coefficient de la montre
       try { sauverSpot({ ok: false, utc: Date.now() }) } catch (e) {}
       vent.setProperty(hmUI.prop.TEXT, T.montre)
@@ -89,7 +109,7 @@ Page(BasePage({
       return
     }
     etat.setProperty(hmUI.prop.TEXT, T.enCours)
-    this.request(demandeSpot(idx))
+    this.request(demandeSpot(SPOTS[idx]))
       .then((d) => {
         if (demande !== idx) return // on a changé de spot entre-temps
         if (!d || !d.ok) { etat.setProperty(hmUI.prop.TEXT, T.pasDonnees); return }

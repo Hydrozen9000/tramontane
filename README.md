@@ -23,7 +23,7 @@ Cadran hybride pour montre Amazfit Balance 2 (Zepp OS), compatible avec les mont
 
 ## Mode spot (appli compagnon « Tramontane Spots »)
 
-L'appli Tramontane Spots, installée sur la montre, permet de choisir un spot de kite parmi une liste (les flèches ‹ et › en haut de l'appli). Le cadran affiche alors les données du spot, en doré le nom du spot au-dessus du vent :
+L'appli Tramontane Spots, installée sur la montre, permet de choisir un spot de kite parmi votre liste (les flèches ‹ et › en haut de l'appli). La liste se règle dans l'appli Zepp du téléphone (réglages de l'appli Tramontane Spots) : on tape le nom de la plage ou de la ville, l'appli trouve ses coordonnées (jusqu'à 10 spots), et on indique si le spot est en Méditerranée. Le cadran affiche alors les données du spot, en doré le nom du spot au-dessus du vent :
 
 - vent moyen et rafales en nœuds (« 20/33 nd ») et direction, pris dans la prévision Open-Meteo du spot
 - icône météo et température du spot
@@ -31,7 +31,7 @@ L'appli Tramontane Spots, installée sur la montre, permet de choisir un spot de
 - heure du prochain lever ou coucher du soleil au spot
 - sens de la marée au spot (modèle marin Open-Meteo) ; le coefficient n'est pas affiché pour un spot en Méditerranée
 
-L'appli remet ces données à jour toutes les 30 minutes, même fermée, tant que le téléphone est à portée et connecté. Si elles ont plus de 3 heures, le cadran revient aux données de la montre. Le choix « Ma position », après le dernier spot, désactive le mode spot. La liste des spots se modifie dans `appli-spots/utils/spots.js`.
+L'appli remet ces données à jour toutes les 30 minutes, même fermée, tant que le téléphone est à portée et connecté. Si elles ont plus de 3 heures, le cadran revient aux données de la montre. Le choix « Ma position », après le dernier spot, désactive le mode spot. Les spots proposés au départ sont dans `appli-spots/utils/defauts.js`.
 
 ## Régler l'altitude
 
@@ -76,7 +76,7 @@ zeus preview -t "Amazfit Balance 2" --js2bin false
 ## Structure
 
 - `watchface/index.js` : le code du cadran (API Zepp OS 1.0)
-- `appli-spots/` : l'appli compagnon Tramontane Spots (API Zepp OS 3.0) ; la liste des spots est dans `appli-spots/utils/spots.js`
+- `appli-spots/` : l'appli compagnon Tramontane Spots (API Zepp OS 3.0) ; les spots d'exemple sont dans `appli-spots/utils/defauts.js`, l'écran de réglages du téléphone dans `appli-spots/setting/`
 - `assets/common/` : images (chiffres, aiguilles, icônes, fonds)
 - `tools/gen.py` et `tools/styles.py` : génèrent toutes les images (Python, Pillow, cairocffi)
 - `tools/preview.py` : génère les aperçus

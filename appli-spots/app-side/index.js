@@ -1,8 +1,60 @@
 // Côté téléphone (dans l'appli Zepp) : va chercher la météo du spot sur Open-Meteo (gratuit, sans clé)
 // vent, rafales, direction, température, ciel, pression + tendance 3 h, lever/coucher du soleil, sens de la marée
-import { BaseSideService } from '@zeppos/zml/base-side'
+import { BaseSideService, settingsLib } from '@zeppos/zml/base-side'
+import { SPOTS_DEFAUT, MAX_SPOTS } from '../utils/defauts'
 
 const lire = (r) => (typeof r.body === 'string' ? JSON.parse(r.body) : r.body)
+
+// Liste des spots réglée dans l'appli Zepp (clé « spots » des réglages), sinon les spots d'exemple
+function listeReglages() {
+  try {
+    const l = JSON.parse(settingsLib.getItem('spots') || 'null')
+    if (Array.isArray(l)) return l
+  } catch (e) {}
+  return null
+}
+function listePourMontre() {
+  const l = listeReglages() || SPOTS_DEFAUT
+  const ok = l.filter((s) => typeof s.lat === 'number' && typeof s.lon === 'number')
+    .slice(0, MAX_SPOTS).map((s) => ({ nom: s.nom, lat: s.lat, lon: s.lon, med: !!s.med }))
+  return ok.length ? ok : SPOTS_DEFAUT.map((s) => ({ nom: s.nom, lat: s.lat, lon: s.lon, med: s.med }))
+}
+
+// Recherche des coordonnées des spots ajoutés par leur nom (service gratuit Open-Meteo, sans clé)
+let enCours = false
+async function chercherLieux() {
+  if (enCours) return
+  const l = listeReglages()
+  if (!l || !l.some((s) => s.attente)) return
+  enCours = true
+  try {
+    for (const s of l) {
+      if (!s.attente) continue
+      try {
+        // essais : le nom tel quel, puis avec des tirets à la place des espaces (« Rieux de Pelleport »)
+        let g = null
+        for (const nom of [s.nom, s.nom.replace(/\s+/g, '-')]) {
+          const url = 'https://geocoding-api.open-meteo.com/v1/search?count=1&format=json&language=fr&name=' + encodeURIComponent(nom)
+          const r = lire(await fetch({ url, method: 'GET' }))
+          g = r && r.results && r.results[0]
+          if (g) break
+        }
+        if (g) {
+          s.lat = Math.round(g.latitude * 10000) / 10000
+          s.lon = Math.round(g.longitude * 10000) / 10000
+          s.lieu = [g.admin1, g.country].filter(Boolean).join(', ')
+          delete s.introuvable
+          delete s.erreur
+        } else s.introuvable = true
+        delete s.attente
+      } catch (e) {
+        // pas de réseau ou erreur passagère : on garde la recherche en attente et on note l'erreur
+        s.erreur = String((e && e.message) || e).slice(0, 80)
+      }
+    }
+    settingsLib.setItem('spots', JSON.stringify(l))
+  } finally { enCours = false }
+}
 
 // Code météo international (WMO) -> icône du cadran
 function icone(code, jour) {
@@ -67,8 +119,14 @@ async function meteoDuSpot(spot, res) {
 }
 
 AppSideService(BaseSideService({
-  onInit() {},
+  onInit() {
+    chercherLieux()
+  },
+  onSettingsChange() {
+    chercherLieux()
+  },
   onRequest(req, res) {
+    if (req.method === 'LISTE_SPOTS') { chercherLieux().then(() => res(null, listePourMontre())); return }
     if (req.method === 'METEO_SPOT' || req.method === 'VENT_SPOT') meteoDuSpot(req.params, res)
   },
   onRun() {},
