@@ -1,0 +1,8 @@
+{
+  "name": "tramontane-spots",
+  "version": "0.1.0",
+  "description": "Appli compagnon du cadran Tramontane : vent reel d'un spot",
+  "license": "MIT",
+  "devDependencies": { "@zeppos/device-types": "^3.0.0" },
+  "dependencies": { "@zeppos/zml": "^0.0.9" }
+}

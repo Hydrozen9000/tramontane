@@ -5,15 +5,15 @@
     "appName": "Tramontane",
     "appType": "watchface",
     "version": {
-      "code": 7,
-      "name": "1.4.0"
+      "code": 12,
+      "name": "1.7.1"
     },
     "icon": "icon.png",
     "vender": "Hydrozen9000",
     "cover": [
       "cover.png"
     ],
-    "description": "Cadran Tramontane - vent en noeuds, direction, barometre, boussole"
+    "description": "Cadran Tramontane - vent en noeuds, direction, barometre, maree, boussole"
   },
   "runtime": {
     "apiVersion": {

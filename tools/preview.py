@@ -21,6 +21,10 @@ if not aod:
         for p in imgs: paste(p,x,388); x+=Image.open(p).width
     bloc(145,'heart','64'); bloc(238,'battery','78',True); bloc(335,'steps','6240')
     paste(f'{A}/wind_dir/7.png',314,110); paste(f'{A}/wind_kn/3.png',302,146)
+    # marée sous le vent (v1.5.0)
+    paste(f'{A}/icons/tide.png',292,184); x=338
+    for ch in '66': paste(f'{A}/data/{ch}.png',x,180); x+=20
+    paste(f'{A}/icons/arrow_down.png',382,188)
     paste(f'{A}/icons/baro.png',222,112); paste(f'{A}/icons/arrow_up.png',254,114); x=178
     for ch in '1018': paste(f'{A}/data/{ch}.png',x,146); x+=20
     paste(f'{A}/data/hpa.png',261,146); paste(f'{A}/icons/compass.png',48,198)
