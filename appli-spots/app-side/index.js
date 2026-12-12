@@ -31,7 +31,7 @@ async function chercherLieux() {
     for (const s of l) {
       if (!s.attente) continue
       try {
-        // essais : le nom tel quel, puis avec des tirets à la place des espaces (« Rieux de Pelleport »)
+        // essais : le nom tel quel, puis avec des tirets à la place des espaces (« Saint Pierre la Mer »)
         let g = null
         for (const nom of [s.nom, s.nom.replace(/\s+/g, '-')]) {
           const url = 'https://geocoding-api.open-meteo.com/v1/search?count=1&format=json&language=fr&name=' + encodeURIComponent(nom)
