@@ -171,7 +171,7 @@ function mareeDuMoment(utc) {
 // L'appli écrit spot.json (vent réel en nœuds, rafales, direction, nom du spot) ; le cadran le lit.
 // L'appli le remet à jour toutes les 30 min ; si le fichier manque ou a plus de 3 heures,
 // le cadran revient aux données de la montre (Zepp, baromètre, coefficient).
-const SPOTS_APPID = 27141;
+const SPOTS_APPID = 1141197; // appId de Tramontane Spots dans la boutique Zepp
 const SPOT_MAX_AGE = 3 * 3600000;
 function lireSpot(utc) {
   try {
