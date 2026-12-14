@@ -30,6 +30,9 @@ export function sauverChoix(i) {
 export function demandeSpot(s) {
   return { method: 'METEO_SPOT', params: { nom: nomCourt(s.nom), lat: s.lat, lon: s.lon, med: !!s.med } }
 }
+export function lireDernier() {
+  return lireJson('spot.json')
+}
 export function sauverSpot(d) {
   ecrireJson('spot.json', d)
 }

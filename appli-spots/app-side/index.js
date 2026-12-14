@@ -22,11 +22,13 @@ function listePourMontre() {
 
 // Recherche des coordonnées des spots ajoutés par leur nom (service gratuit Open-Meteo, sans clé)
 let enCours = false
+let dernierEchec = 0 // après un échec réseau, on attend 2 min avant de réessayer (évite une boucle)
 async function chercherLieux() {
-  if (enCours) return
+  if (enCours || Date.now() - dernierEchec < 120000) return
   const l = listeReglages()
   if (!l || !l.some((s) => s.attente)) return
   enCours = true
+  let change = false
   try {
     for (const s of l) {
       if (!s.attente) continue
@@ -47,12 +49,14 @@ async function chercherLieux() {
           delete s.erreur
         } else s.introuvable = true
         delete s.attente
+        change = true
       } catch (e) {
         // pas de réseau ou erreur passagère : on garde la recherche en attente et on note l'erreur
         s.erreur = String((e && e.message) || e).slice(0, 80)
+        dernierEchec = Date.now()
       }
     }
-    settingsLib.setItem('spots', JSON.stringify(l))
+    if (change) settingsLib.setItem('spots', JSON.stringify(l))
   } finally { enCours = false }
 }
 
@@ -87,6 +91,7 @@ async function sensMaree(spot) {
 }
 
 async function meteoDuSpot(spot, res) {
+  const maree = spot.terre ? Promise.resolve(0) : sensMaree(spot) // lancée en même temps que la météo
   try {
     const url = 'https://api.open-meteo.com/v1/forecast?latitude=' + spot.lat + '&longitude=' + spot.lon +
       '&current=temperature_2m,weather_code,is_day,wind_speed_10m,wind_gusts_10m,wind_direction_10m,pressure_msl' +
@@ -110,7 +115,7 @@ async function meteoDuSpot(spot, res) {
       hpa: Math.round(c.pressure_msl),
       dp3: (p && p.length >= 4) ? Math.round((p[p.length - 1] - p[0]) * 10) / 10 : null,
       soleil,
-      maree: spot.terre ? 0 : await sensMaree(spot),
+      maree: await maree,
       utc: Date.now(),
     })
   } catch (e) {
@@ -126,7 +131,7 @@ AppSideService(BaseSideService({
     chercherLieux()
   },
   onRequest(req, res) {
-    if (req.method === 'LISTE_SPOTS') { chercherLieux().then(() => res(null, listePourMontre())); return }
+    if (req.method === 'LISTE_SPOTS') { res(null, listePourMontre()); chercherLieux(); return }
     if (req.method === 'METEO_SPOT' || req.method === 'VENT_SPOT') meteoDuSpot(req.params, res)
   },
   onRun() {},

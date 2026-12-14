@@ -2,7 +2,8 @@
 // Ensuite, le service en arrière-plan la remet à jour toutes les 30 minutes
 import * as hmUI from '@zos/ui'
 import { BasePage } from '@zeppos/zml/base-page'
-import { lireSpots, sauverSpots, lireChoix, sauverChoix, demandeSpot, sauverSpot, programmerReveil } from '../utils/spots'
+import { lireSpots, sauverSpots, lireChoix, sauverChoix, demandeSpot, sauverSpot, programmerReveil, lireDernier } from '../utils/spots'
+import { nomCourt } from '../utils/defauts'
 
 import { getLanguage } from '@zos/settings'
 
@@ -65,9 +66,22 @@ Page(BasePage({
       click_func: () => this.actualiser(),
     })
     this.afficherSpot()
-    this.actualiser()
+    this.afficherDernier()
+    // d'abord la météo du spot, ensuite seulement la liste des spots (les deux demandes ne se gênent plus)
+    this.actualiser(() => this.chargerSpots())
     programmerReveil(false) // mise à jour automatique toutes les 30 min, même appli fermée
-    this.chargerSpots()
+  },
+  // À l'ouverture : affiche tout de suite les dernières valeurs connues du spot
+  afficherDernier() {
+    if (idx === AUCUN()) return
+    const d = lireDernier()
+    if (!d || !d.ok || d.nom !== nomCourt(SPOTS[idx].nom)) return
+    this.afficherMeteo(d)
+  },
+  afficherMeteo(d) {
+    vent.setProperty(hmUI.prop.TEXT, `${d.vent} ${T.nd}`)
+    const temp = typeof d.temp === 'number' ? `${d.temp}° · ` : ''
+    detail.setProperty(hmUI.prop.TEXT, `${T.rafales} ${d.rafales} ${T.nd} · ${secteur(d.dir)}\n${temp}${d.hpa} hPa`)
   },
   // Liste des spots réglée dans l'appli Zepp du téléphone
   chargerSpots() {
@@ -98,7 +112,8 @@ Page(BasePage({
     this.actualiser()
     programmerReveil(false) // mise à jour automatique toutes les 30 min, même appli fermée
   },
-  actualiser() {
+  actualiser(ensuite) {
+    const suite = () => { if (ensuite) ensuite() }
     const demande = idx
     if (idx === AUCUN()) {
       // spot désactivé : le cadran reprend la météo, la pression et le coefficient de la montre
@@ -106,16 +121,16 @@ Page(BasePage({
       vent.setProperty(hmUI.prop.TEXT, T.montre)
       detail.setProperty(hmUI.prop.TEXT, T.desactive)
       etat.setProperty(hmUI.prop.TEXT, T.rien)
+      suite()
       return
     }
     etat.setProperty(hmUI.prop.TEXT, T.enCours)
     this.request(demandeSpot(SPOTS[idx]))
       .then((d) => {
+        suite()
         if (demande !== idx) return // on a changé de spot entre-temps
         if (!d || !d.ok) { etat.setProperty(hmUI.prop.TEXT, T.pasDonnees); return }
-        vent.setProperty(hmUI.prop.TEXT, `${d.vent} ${T.nd}`)
-        const temp = typeof d.temp === 'number' ? `${d.temp}° · ` : ''
-        detail.setProperty(hmUI.prop.TEXT, `${T.rafales} ${d.rafales} ${T.nd} · ${secteur(d.dir)}\n${temp}${d.hpa} hPa`)
+        this.afficherMeteo(d)
         const h = new Date(d.utc)
         etat.setProperty(hmUI.prop.TEXT, d.v >= 3
           ? `${T.majA} ${h.getHours()}:${String(h.getMinutes()).padStart(2, '0')}`
@@ -126,6 +141,6 @@ Page(BasePage({
           etat.setProperty(hmUI.prop.TEXT, T.erreur)
         }
       })
-      .catch(() => { if (demande === idx) etat.setProperty(hmUI.prop.TEXT, T.injoignable) })
+      .catch(() => { suite(); if (demande === idx) etat.setProperty(hmUI.prop.TEXT, T.injoignable) })
   },
 }))
