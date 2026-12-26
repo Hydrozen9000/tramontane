@@ -43,5 +43,9 @@ mask=Image.new('L',(480,480),0); ImageDraw.Draw(mask).ellipse((0,0,479,479),fill
 out=Image.new('RGBA',(480,480),(0,0,0,0)); out.paste(im,(0,0),mask)
 name='preview_aod.png' if aod else 'preview.png'; out.save(name)
 if not aod:
-    out.resize((324,324),Image.LANCZOS).save(f'{A}/cover.png')
-    out.resize((80,80),Image.LANCZOS).save(f'{A}/icon.png')
+    # Apercu affiche dans le selecteur de cadrans de la montre : 324 x 324 obligatoire (ecran 480).
+    # icon.png doit etre a cette taille aussi : en 80 px, il est agrandi et Zepp le refuse (flou).
+    from PIL import ImageFilter
+    net=out.resize((324,324),Image.LANCZOS)
+    alpha=net.getchannel('A'); net=net.convert('RGB').filter(ImageFilter.UnsharpMask(0.8,70,0)); net.putalpha(alpha)
+    net.save(f'{A}/cover.png'); net.save(f'{A}/icon.png')
